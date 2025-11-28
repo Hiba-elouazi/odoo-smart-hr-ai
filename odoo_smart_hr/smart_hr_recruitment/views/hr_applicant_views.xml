@@ -1,0 +1,16 @@
+<odoo>
+    <record id="view_hr_applicant_form_ai" model="ir.ui.view">
+        <field name="name">hr.applicant.form.ai</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_name']" position="after">
+                <group string="AI CV Analysis">
+                    <field name="extracted_skills"/>
+                    <field name="matching_score"/>
+                    <field name="matched_level"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

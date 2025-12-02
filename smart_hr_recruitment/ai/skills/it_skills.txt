@@ -1,0 +1,37 @@
+python
+java
+javascript
+typescript
+react
+angular
+vue
+django
+flask
+fastapi
+sql
+postgresql
+mysql
+mongodb
+docker
+kubernetes
+git
+linux
+aws
+azure
+machine learning
+deep learning
+nlp
+api
+rest
+graphql
+html
+css
+nodejs
+express
+spring boot
+jenkins
+ci/cd
+agile
+scrum
+tensorflow
+pytorch

@@ -1,8 +1,0 @@
-python
-sql
-docker
-kubernetes
-project management
-c++
-node.js
-react

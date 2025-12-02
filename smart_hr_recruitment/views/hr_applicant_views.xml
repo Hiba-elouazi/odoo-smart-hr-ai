@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>    
+    <!-- Vue formulaire étendue pour hr.applicant -->
+    <record id="view_hr_applicant_form_inherit" model="ir.ui.view">
+        <field name="name">hr.applicant.form.inherit.smart.hr</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Ajouter un onglet "AI Analysis" -->
+            <xpath expr="//notebook" position="inside">
+                <page string="🤖 AI Analysis" name="ai_analysis">
+                    <group>
+                        <group string="CV Upload">
+                            <field name="cv_file" filename="cv_filename" widget="binary"/>
+                            <field name="cv_filename" invisible="1"/>
+                            <field name="cv_analysis_status" widget="badge" 
+                                   decoration-info="cv_analysis_status == 'not_analyzed'"
+                                   decoration-warning="cv_analysis_status == 'analyzing'"
+                                   decoration-success="cv_analysis_status == 'analyzed'"
+                                   decoration-danger="cv_analysis_status == 'error'"/>
+                        </group>
+                        
+                        <group string="Analysis Results">
+                            <field name="matching_score" widget="progressbar"/>
+                            <field name="matching_priority" widget="badge"
+                                   decoration-success="matching_priority == 'high'"
+                                   decoration-warning="matching_priority == 'medium'"
+                                   decoration-danger="matching_priority == 'low'"/>
+                        </group>
+                    </group>
+                    
+                    <group string="📋 Extracted Skills" invisible="not extracted_skills">
+                        <field name="extracted_skills" widget="text" readonly="1"/>
+                    </group>
+                    
+                    <group string="❌ Error Details" invisible="cv_analysis_status != 'error'">
+                        <field name="cv_analysis_error" widget="text" readonly="1"/>
+                    </group>
+                    
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_reanalyze_cv" 
+                                type="object" 
+                                string="🔄 Re-analyze CV"
+                                class="oe_stat_button"
+                                icon="fa-refresh"
+                                invisible="not cv_file or not job_id"/>
+                    </div>
+                </page>
+            </xpath>
+            
+            <!-- Ajouter le score dans la vue formulaire principale (en haut) -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" type="object" name="analyze_cv" 
+                        icon="fa-star"
+                        invisible="not cv_file or not job_id">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="matching_score" widget="float" 
+                                   decoration-success="matching_score &gt;= 70"
+                                   decoration-warning="matching_score &gt;= 40 and matching_score &lt; 70"
+                                   decoration-danger="matching_score &lt; 40"/>
+                        </span>
+                        <span class="o_stat_text">Match Score</span>
+                    </div>
+                </button>
+            </xpath>
+            
+        </field>
+    </record>
+    
+    <!-- Vue liste avec les nouveaux champs -->
+    <record id="view_hr_applicant_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.applicant.tree.inherit.smart.hr</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.crm_case_tree_view_job"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="decoration-success">matching_priority == 'high'</attribute>
+                <attribute name="decoration-warning">matching_priority == 'medium'</attribute>
+                <attribute name="decoration-muted">matching_priority == 'low'</attribute>
+            </xpath>
+            
+            <xpath expr="//field[@name='partner_name']" position="after">
+                <field name="matching_score" widget="progressbar" optional="show"/>
+                <field name="matching_priority" widget="badge" optional="show"/>
+                <field name="cv_analysis_status" widget="badge" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+    
+    <!-- Filtre de recherche -->
+    <record id="view_hr_applicant_filter_inherit" model="ir.ui.view">
+        <field name="name">hr.applicant.search.inherit.smart.hr</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='stage']" position="after">
+                <separator/>
+                <filter string="High Priority" name="high_priority" 
+                        domain="[('matching_priority', '=', 'high')]"/>
+                <filter string="Medium Priority" name="medium_priority" 
+                        domain="[('matching_priority', '=', 'medium')]"/>
+                <filter string="Low Priority" name="low_priority" 
+                        domain="[('matching_priority', '=', 'low')]"/>
+                <separator/>
+                <filter string="CV Analyzed" name="analyzed" 
+                        domain="[('cv_analysis_status', '=', 'analyzed')]"/>
+            </xpath>
+        </field>
+    </record>
+  </data>    
+</odoo>

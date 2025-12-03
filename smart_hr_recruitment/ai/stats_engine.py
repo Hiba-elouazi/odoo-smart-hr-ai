@@ -14,9 +14,9 @@ def compute_diversity_stats(candidates):
             'avg_score': 0.0
         }
 
-    high = len([c for c in candidates if c['priority_rank'] == 'high'])
-    medium = len([c for c in candidates if c['priority_rank'] == 'medium'])
-    low = len([c for c in candidates if c['priority_rank'] == 'low'])
+    high = len([c for c in candidates if c['matching_priority'] == 'high'])
+    medium = len([c for c in candidates if c['matching_priority'] == 'medium'])
+    low = len([c for c in candidates if c['matching_priority'] == 'low'])
     avg_score = round(sum(c['matching_score'] for c in candidates) / total, 2)
 
     return {

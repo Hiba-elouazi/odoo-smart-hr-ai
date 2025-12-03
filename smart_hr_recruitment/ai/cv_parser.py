@@ -1,7 +1,4 @@
-"""
-Module d'extraction et d'analyse de CV en PDF
-Personne 1 : Analyse individuelle du CV
-"""
+
 
 import pdfplumber
 import PyPDF2

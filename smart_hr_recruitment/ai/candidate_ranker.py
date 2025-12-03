@@ -1,6 +1,12 @@
 # ai/candidate_ranker.py
-from .matcher import compute_match_score, get_priority_level
+import sys
+from pathlib import Path
 
+_ai_dir = Path(__file__).parent
+if str(_ai_dir) not in sys.path:
+    sys.path.insert(0, str(_ai_dir))
+
+from matcher import compute_match_score, get_priority_level
 def rank_candidates_for_job(job_description, job_required_skills, candidates):
     """
     Classe les candidats selon leur adéquation à une offre.
@@ -26,11 +32,11 @@ def rank_candidates_for_job(job_description, job_required_skills, candidates):
         priority = get_priority_level(score)
 
         scored_candidates.append({
-            'id': cand['id'],
-            'name': cand['name'],
-            'extracted_skills': cand.get('extracted_skills', ''),
-            'matching_score': score,
-            'priority_rank': priority
+          'id': cand['id'],
+          'name': cand['name'],
+          'extracted_skills': cand.get('extracted_skills', ''),
+          'matching_score': score,
+          'matching_priority': priority   
         })
 
     return sorted(scored_candidates, key=lambda x: x['matching_score'], reverse=True)

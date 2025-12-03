@@ -7,15 +7,15 @@
         <field name="model">hr.job</field>
         <field name="inherit_id" ref="hr.view_hr_job_form"/>
         <field name="arch" type="xml">
-            
+
             <!-- Ajouter le champ 'required_skills' après la description -->
             <xpath expr="//field[@name='description']" position="after">
-                <field name="required_skills" 
+                <field name="required_skills"
                        placeholder="Ex: python, odoo, anglais, gestion de projet"/>
             </xpath>
 
-            <!-- Ajouter un smart button dans la boîte des boutons -->
-            <div class="oe_button_box" name="button_box" position="inside">
+            <!-- Ajouter un smart button -->
+            <xpath expr="//div[@name='button_box']" position="inside">
                 <button
                     type="object"
                     name="action_recommend_candidates"
@@ -25,7 +25,7 @@
                 >
                     <field name="id" widget="statinfo" string="Candidats recommandés"/>
                 </button>
-            </div>
+            </xpath>
 
         </field>
     </record>

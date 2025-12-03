@@ -1,7 +1,4 @@
-"""
-Module de matching entre CV et offres d'emploi
-Fonction commune utilisée par Personne 1 et Personne 2
-"""
+
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity

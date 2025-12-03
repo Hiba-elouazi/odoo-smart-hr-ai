@@ -3,6 +3,7 @@ java
 javascript
 typescript
 react
+odoo
 angular
 vue
 django
@@ -22,12 +23,14 @@ machine learning
 deep learning
 nlp
 api
+rest api
 rest
 graphql
 html
 css
 nodejs
 express
+spacy
 spring boot
 jenkins
 ci/cd
@@ -35,3 +38,4 @@ agile
 scrum
 tensorflow
 pytorch
+scikit-learn

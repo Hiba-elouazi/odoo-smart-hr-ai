@@ -24,9 +24,13 @@
     ],
     'data': [
         'security/ir.model.access.csv',
-        'data/cron_jobs.xml', 
+        'models/hr_applicant.py',
+        'models/hr_job.py',
         'views/hr_applicant_views.xml',
         'views/hr_job_views.xml',
+        'views/hr_job_stats_view.xml',      # <-- Ton onglet stats
+        'views/hr_job_filters_view.xml',    # <-- Ajoute cette ligne
+        'tests/test_hr_applicant.py',
     ],
     'external_dependencies': {
         'python': [

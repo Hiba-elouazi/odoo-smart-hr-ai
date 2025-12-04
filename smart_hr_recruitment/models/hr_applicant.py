@@ -33,6 +33,20 @@ _soft_mod = importlib.util.module_from_spec(_soft_spec)
 _soft_spec.loader.exec_module(_soft_mod)
 detect_soft_skills = _soft_mod.detect_soft_skills
 
+# Load auto_recommender.py
+_auto_spec = importlib.util.spec_from_file_location("auto_recommender", _ai_dir / "auto_recommender.py")
+_auto_mod = importlib.util.module_from_spec(_auto_spec)
+_auto_spec.loader.exec_module(_auto_mod)
+rank_new_candidates = _auto_mod.rank_new_candidates
+format_recommendation_email = _auto_mod.format_recommendation_email
+
+# Load language_detector.py
+_lang_spec = importlib.util.spec_from_file_location("language_detector", _ai_dir / "language_detector.py")
+_lang_mod = importlib.util.module_from_spec(_lang_spec)
+_lang_spec.loader.exec_module(_lang_mod)
+detect_language = _lang_mod.detect_language
+get_language_name = _lang_mod.get_language_name
+
 class HrApplicant(models.Model):
     _inherit = 'hr.applicant'
     
@@ -77,6 +91,34 @@ class HrApplicant(models.Model):
     
     cv_analysis_error = fields.Text(string='Analysis Error', readonly=True)
     
+    detected_language = fields.Char(
+        string='Langue détectée',
+        readonly=True,
+        help='Langue du CV détectée automatiquement'
+    )
+
+    last_recommendation_date = fields.Datetime(
+        string='Dernière recommandation',
+        readonly=True,
+        help='Date de la dernière recommandation automatique'
+    )
+    # Feedback humain pour amélioration IA
+    ai_feedback = fields.Selection([
+        ('relevant', 'Pertinent ✅'),
+        ('not_relevant', 'Non pertinent ❌'),
+        ('maybe', 'Peut-être 🤔'),
+    ], string='Feedback IA', help='Votre avis sur la pertinence de ce candidat')
+    
+    feedback_comment = fields.Text(
+        string='Commentaire feedback',
+        help='Expliquez pourquoi ce candidat est pertinent ou non'
+    )
+    
+    feedback_date = fields.Datetime(
+        string='Date du feedback',
+        readonly=True
+    )
+
     # Champs de diversité
     gender = fields.Selection([
         ('male', 'Homme'),
@@ -84,6 +126,7 @@ class HrApplicant(models.Model):
         ('other', 'Autre'),
         ('prefer_not_say', 'Préfère ne pas répondre')
     ], string='Genre')
+    
     
     age = fields.Integer(string='Âge')
     
@@ -134,6 +177,40 @@ class HrApplicant(models.Model):
         if self.cv_file and self.job_id:
             self.analyze_cv()
     
+    def action_mark_relevant(self):
+        """Marque le candidat comme pertinent"""
+        from datetime import datetime
+        for record in self:
+            record.ai_feedback = 'relevant'
+            record.feedback_date = datetime.now()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': '✅ Feedback enregistré',
+                'message': 'Candidat marqué comme pertinent',
+                'type': 'success',
+                'sticky': False,
+            }
+        }
+    
+    def action_mark_not_relevant(self):
+        """Marque le candidat comme non pertinent"""
+        from datetime import datetime
+        for record in self:
+            record.ai_feedback = 'not_relevant'
+            record.feedback_date = datetime.now()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': '❌ Feedback enregistré',
+                'message': 'Candidat marqué comme non pertinent',
+                'type': 'warning',
+                'sticky': False,
+            }
+        }
+    
     def analyze_cv(self):
         """
         Méthode principale pour analyser un CV
@@ -179,6 +256,9 @@ class HrApplicant(models.Model):
                 skills = result['skills']
                 record.extracted_skills = ', '.join(skills) if skills else 'No skills detected'
                 
+                # Sauvegarder la langue détectée
+                record.detected_language = result.get('language_name', '')
+                
                 # Extraire les soft skills
                 soft_skills = detect_soft_skills(result['text'])
                 record.extracted_soft_skills = ', '.join(soft_skills) if soft_skills else 'No soft skills detected'
@@ -218,3 +298,80 @@ class HrApplicant(models.Model):
     def action_reanalyze_cv(self):
         """Bouton pour relancer l'analyse manuellement"""
         return self.analyze_cv()
+    
+    def cron_recommend_new_candidates(self):
+        """
+        Méthode CRON : Recommande automatiquement les meilleurs nouveaux candidats
+        Appelée quotidiennement
+        """
+        # Date limite (candidats des dernières 24h)
+        from datetime import datetime, timedelta
+        yesterday = datetime.now() - timedelta(days=1)
+        
+        # Récupérer toutes les offres actives
+        jobs = self.env['hr.job'].search([('state', '=', 'recruit')])
+        
+        for job in jobs:
+            # Trouver les nouveaux candidats analysés (non encore recommandés)
+            new_applicants = self.search([
+                ('job_id', '=', job.id),
+                ('cv_analysis_status', '=', 'analyzed'),
+                ('matching_score', '>', 0),
+                '|',
+                ('last_recommendation_date', '=', False),
+                ('last_recommendation_date', '<', yesterday)
+            ])
+            
+            if not new_applicants:
+                continue
+            
+            # Préparer les données
+            candidates_data = []
+            for app in new_applicants:
+                candidates_data.append({
+                    'id': app.id,
+                    'name': app.partner_name or app.name or f"Candidat {app.id}",
+                    'email': app.email_from or '',
+                    'extracted_skills': app.extracted_skills or '',
+                })
+            
+            # Récupérer les compétences requises
+            job_skills = []
+            if hasattr(job, 'required_skills') and job.required_skills:
+                job_skills = [s.strip().lower() for s in job.required_skills.split(',')]
+            
+            # Recommandation IA
+            top_3 = rank_new_candidates(
+                candidates_data,
+                job.description or "",
+                job_skills
+            )
+            
+            if not top_3:
+                continue
+            
+            # Formater l'email
+            email_body = format_recommendation_email(job.name, top_3)
+            
+            # Trouver le recruteur responsable
+            recipient_email = False
+            if job.user_id and job.user_id.email:
+                recipient_email = job.user_id.email
+            elif job.hr_responsible_id and job.hr_responsible_id.email:
+                recipient_email = job.hr_responsible_id.email
+            
+            # Envoyer l'email
+            if recipient_email:
+                mail_values = {
+                    'subject': f'🎯 Top 3 nouveaux candidats pour {job.name}',
+                    'body_html': email_body,
+                    'email_to': recipient_email,
+                    'auto_delete': False,
+                }
+                
+                mail = self.env['mail.mail'].create(mail_values)
+                mail.send()
+            
+            # Marquer les candidats comme recommandés
+            for app in new_applicants:
+                app.last_recommendation_date = datetime.now()

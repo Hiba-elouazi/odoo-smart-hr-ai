@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- CRON : Recommandation quotidienne des nouveaux candidats -->
+    <record id="cron_recommend_new_candidates" model="ir.cron">
+        <field name="name">Smart HR: Recommander les nouveaux candidats</field>
+        <field name="model_id" ref="hr_recruitment.model_hr_applicant"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_recommend_new_candidates()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+        <field name="doall" eval="False"/>
+        <!-- Exécuter tous les jours à 9h du matin -->
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0)"/>
+    </record>
+    
+</odoo>

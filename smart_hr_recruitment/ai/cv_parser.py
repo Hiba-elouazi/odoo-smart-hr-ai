@@ -1,3 +1,4 @@
+# smart_hr_recruitment/ai/cv_parser.py
 """
 Module d'extraction et d'analyse de CV en PDF
 Personne 1 : Analyse individuelle du CV
@@ -9,6 +10,18 @@ import re
 import os
 from pathlib import Path
 
+
+import importlib.util
+from pathlib import Path
+
+# --- Dynamically load AI modules from the module's ai/ folder ---
+_ai_dir = Path(__file__).parent.parent / 'ai'
+# Load language_detector.py
+_lang_spec = importlib.util.spec_from_file_location("language_detector", _ai_dir / "language_detector.py")
+_lang_mod = importlib.util.module_from_spec(_lang_spec)
+_lang_spec.loader.exec_module(_lang_mod)
+detect_language = _lang_mod.detect_language
+get_language_name = _lang_mod.get_language_name
 
 class CVParser:
     """Classe pour extraire du texte et des compétences d'un CV PDF"""
@@ -189,6 +202,8 @@ class CVParser:
             dict: {
                 'text': str,
                 'skills': list,
+                'detected_language': str,
+                'language_name': str,
                 'success': bool,
                 'error': str or None
             }
@@ -196,6 +211,8 @@ class CVParser:
         result = {
             'text': '',
             'skills': [],
+            'detected_language': '',
+            'language_name': '',
             'success': False,
             'error': None
         }
@@ -204,6 +221,11 @@ class CVParser:
             # Extraire le texte
             text = self.extract_text_from_pdf(pdf_path)
             result['text'] = text
+            
+            # Détecter la langue du CV
+            detected_lang = detect_language(text)
+            result['detected_language'] = detected_lang
+            result['language_name'] = get_language_name(detected_lang)
             
             # Extraire les compétences
             skills = self.extract_skills(text)

@@ -24,6 +24,7 @@
     ],
     'data': [
         'security/ir.model.access.csv',
+        'data/cron_jobs.xml', 
         'views/hr_applicant_views.xml',
         'views/hr_job_views.xml',
     ],

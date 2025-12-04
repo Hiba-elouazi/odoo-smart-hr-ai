@@ -28,6 +28,8 @@
                                    decoration-success="matching_priority == 'high'"
                                    decoration-warning="matching_priority == 'medium'"
                                    decoration-danger="matching_priority == 'low'"/>
+                            <field name="detected_language" readonly="1" 
+                                   invisible="not detected_language"/>
                         </group>
                     </group>
                     
@@ -44,6 +46,30 @@
                             <div class="text-muted" style="font-size: 0.9em;">
                                 <i class="fa fa-info-circle"/> Le score de diversité encourage la transparence et valorise les profils variés
                             </div>
+                        </group>
+                    </group>
+                    
+                    <group string="💬 Feedback recruteur" invisible="cv_analysis_status != 'analyzed'">
+                        <group>
+                            <field name="ai_feedback" widget="badge"
+                                   decoration-success="ai_feedback == 'relevant'"
+                                   decoration-danger="ai_feedback == 'not_relevant'"
+                                   decoration-warning="ai_feedback == 'maybe'"/>
+                            <field name="feedback_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <div class="o_row">
+                                <button name="action_mark_relevant" type="object" 
+                                        string="✅ Pertinent" 
+                                        class="btn btn-success btn-sm"
+                                        invisible="ai_feedback == 'relevant'"/>
+                                <button name="action_mark_not_relevant" type="object" 
+                                        string="❌ Non pertinent" 
+                                        class="btn btn-danger btn-sm"
+                                        invisible="ai_feedback == 'not_relevant'"/>
+                            </div>
+                            <field name="feedback_comment" placeholder="Expliquez votre choix (optionnel)..."
+                                   invisible="not ai_feedback"/>
                         </group>
                     </group>
                     

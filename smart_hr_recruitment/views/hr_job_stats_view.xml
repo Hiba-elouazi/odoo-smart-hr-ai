@@ -1,0 +1,55 @@
+<!-- smart_hr_recruitment/views/hr_job_stats_view.xml -->
+
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Héritage de la vue formulaire de hr.job pour ajouter l'onglet Statistiques -->
+    <record id="view_hr_job_form_inherit_stats" model="ir.ui.view">
+        <field name="name">hr.job.form.inherit.stats</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <!-- Ajout d'un nouvel onglet après celui des candidatures -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Statistiques RH" name="statistics">
+                    <group>
+                        <group string="Vue d'ensemble">
+                            <field name="stat_total_candidates" readonly="1" string="Total candidats"/>
+                            <field name="stat_avg_score" readonly="1" string="Score moyen (%)" widget="percentage"/>
+                        </group>
+                        <group string="Répartition par priorité">
+                            <field name="stat_high_priority" readonly="1" string="High Priority"/>
+                            <field name="stat_medium_priority" readonly="1" string="Medium Priority"/>
+                            <field name="stat_low_priority" readonly="1" string="Low Priority"/>
+                        </group>
+                    </group>
+
+                    <group string="Compétences les plus rares" colspan="4">
+                        <field name="stat_rare_skills" readonly="1" widget="text" nolabel="1" placeholder="Aucune donnée"/>
+                    </group>
+
+                    <!-- NOUVEAU : Compétences manquantes critiques -->
+                    <group string="Compétences manquantes critiques" colspan="4">
+                        <field name="stat_critical_missing_skills" readonly="1" widget="text" nolabel="1" placeholder="Aucune donnée critique"/>
+                    </group>
+
+                    <!-- NOUVEAU : Score de diversité -->
+                    <group string="Diversité des candidats" colspan="4">
+                        <field name="stat_diversity_score" readonly="1" widget="percentage" nolabel="1" placeholder="Aucune donnée"/>
+                    </group>
+
+                    <div class="oe_button_box" name="stats_button_box">
+                        <button
+                            type="object"
+                            name="action_recommend_candidates"
+                            class="oe_stat_button"
+                            icon="fa-refresh"
+                            string="Rafraîchir les stats"
+                        />
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

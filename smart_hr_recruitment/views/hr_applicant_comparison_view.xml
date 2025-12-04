@@ -1,0 +1,41 @@
+<!-- smart_hr_recruitment/views/hr_applicant_comparison_view.xml -->
+
+<odoo>
+    <!-- Vue formulaire du wizard de comparaison -->
+    <record id="view_hr_applicant_comparison_form" model="ir.ui.view">
+        <field name="name">hr.applicant.comparison.form</field>
+        <field name="model">hr.applicant.comparison</field>
+        <field name="arch" type="xml">
+            <form string="Comparaison Candidat vs Offre">
+                <group>
+                    <field name="applicant_id" readonly="1"/>
+                    <field name="job_id"/>
+                </group>
+                <group>
+                    <group string="Compétences du candidat">
+                        <field name="applicant_skills" readonly="1" nolabel="1"/>
+                    </group>
+                    <group string="Compétences requises">
+                        <field name="job_required_skills" readonly="1" nolabel="1"/>
+                    </group>
+                </group>
+                <group string="Résultats de la comparaison">
+                    <field name="matching_skills" readonly="1" widget="text" placeholder="Compétences présentes"/>
+                    <field name="missing_skills" readonly="1" widget="text" placeholder="Compétences manquantes"/>
+                </group>
+                <footer>
+                    <button name="action_compare" type="object" string="Comparer" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action pour ouvrir le wizard -->
+    <record id="action_hr_applicant_comparison" model="ir.actions.act_window">
+        <field name="name">Comparer avec une offre</field>
+        <field name="res_model">hr.applicant.comparison</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

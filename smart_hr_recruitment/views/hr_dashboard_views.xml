@@ -1,0 +1,29 @@
+<!-- smart_hr_recruitment/views/hr_dashboard_views.xml -->
+
+<odoo>
+    <!-- Vue graphique pour le dashboard -->
+    <record id="view_hr_dashboard_graph" model="ir.ui.view">
+        <field name="name">hr.dashboard.graph</field>
+        <field name="model">hr.dashboard</field>
+        <field name="arch" type="xml">
+            <graph string="Statistiques RH" type="bar">
+                <field name="job_state_count"/>
+                <field name="avg_processing_time"/>
+                <field name="avg_matching_score"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Vue pivot -->
+    <record id="view_hr_dashboard_pivot" model="ir.ui.view">
+        <field name="name">hr.dashboard.pivot</field>
+        <field name="model">hr.dashboard</field>
+        <field name="arch" type="xml">
+            <pivot string="Pivot RH">
+                <field name="job_state_count" type="measure"/>
+                <field name="avg_processing_time" type="measure"/>
+                <field name="avg_matching_score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+</odoo>

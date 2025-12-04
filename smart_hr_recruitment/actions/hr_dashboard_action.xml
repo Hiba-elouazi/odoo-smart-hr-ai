@@ -1,0 +1,25 @@
+<!-- smart_hr_recruitment/actions/hr_dashboard_action.xml -->
+
+<odoo>
+    <!-- Action pour le dashboard RH -->
+    <record id="action_hr_dashboard" model="ir.actions.act_window">
+        <field name="name">Smart HR Dashboard</field>
+        <field name="res_model">hr.dashboard</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Bienvenue dans le Dashboard RH.
+            </p>
+            <p>
+                Visualisez ici les indicateurs clés de vos offres et candidatures.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu pour accéder au dashboard -->
+    <menuitem id="menu_smart_hr_dashboard"
+              name="Smart HR Dashboard"
+              parent="hr.menu_hr_main"
+              sequence="20"
+              action="action_hr_dashboard"/>
+</odoo>

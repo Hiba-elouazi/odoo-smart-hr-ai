@@ -26,10 +26,16 @@
         'security/ir.model.access.csv',
         'models/hr_applicant.py',
         'models/hr_job.py',
+        'models/hr_dashboard.py',
+        'models/hr_applicant_comparison.py',
         'views/hr_applicant_views.xml',
         'views/hr_job_views.xml',
-        'views/hr_job_stats_view.xml',      # <-- Ton onglet stats
-        'views/hr_job_filters_view.xml',    # <-- Ajoute cette ligne
+        'views/hr_job_stats_view.xml',     
+        'views/hr_job_filters_view.xml', 
+        'views/hr_dashboard_views.xml',
+        'views/hr_applicant_comparison_view.xml',  
+        'actions/hr_dashboard_action.xml',
+        'actions/hr_job_action.xml',
         'tests/test_hr_applicant.py',
     ],
     'external_dependencies': {
@@ -41,7 +47,7 @@
         ],
     },
     'installable': True,
-    'application': False,
+    'application': True,
     'auto_install': False,
     'license': 'LGPL-3',
 }

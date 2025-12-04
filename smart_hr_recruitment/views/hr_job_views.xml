@@ -30,4 +30,42 @@
         </field>
     </record>
 
+    <!-- Vue Kanban pour les offres d'emploi -->
+    <record id="view_hr_job_kanban_smart_hr" model="ir.ui.view">
+        <field name="name">hr.job.kanban.smart.hr</field>
+        <field name="model">hr.job</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="state"/>
+                <field name="stat_total_candidates"/>
+                <field name="stat_avg_score"/>
+                <field name="stat_diversity_score"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <ul>
+                                        <li><b>Statut:</b> <field name="state"/></li>
+                                        <li><b>Candidats:</b> <field name="stat_total_candidates"/></li>
+                                        <li><b>Score Moyen:</b> <field name="stat_avg_score"/></li>
+                                        <li><b>Diversité:</b> <field name="stat_diversity_score"/></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
 </odoo>

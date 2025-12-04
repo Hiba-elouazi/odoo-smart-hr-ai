@@ -1,0 +1,28 @@
+<!-- smart_hr_recruitment/actions/hr_job_action.xml -->
+
+<odoo>
+    <!-- Remplace l'action par défaut du menu "Offres d'emploi" -->
+    <record id="action_hr_job_custom_smart_hr" model="ir.actions.act_window" >
+        <field name="name">Offres d'emploi</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">kanban,tree,form</field> <!-- Vue Kanban par défaut -->
+        <field name="view_id" ref="smart_hr_recruitment.view_hr_job_kanban_smart_hr"/> <!-- Référence explicite à ta vue Kanban -->
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez une nouvelle offre d'emploi.
+            </p>
+            <p>
+                Gérez ici vos offres d'emploi ouvertes et fermées.
+            </p>
+        </field>
+    </record>
+
+    <!-- Met à jour le menu "Offres d'emploi" pour utiliser cette action -->
+    <menuitem id="hr.menu_hr_job"
+              name="Offres d'emploi"
+              parent="hr.menu_hr_main"
+              sequence="10"
+              action="action_hr_job_custom_smart_hr"/>
+</odoo>

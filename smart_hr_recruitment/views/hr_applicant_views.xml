@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <data>    
+    
     <!-- Vue formulaire étendue pour hr.applicant -->
     <record id="view_hr_applicant_form_inherit" model="ir.ui.view">
         <field name="name">hr.applicant.form.inherit.smart.hr</field>
@@ -31,12 +31,38 @@
                         </group>
                     </group>
                     
-                    <group string="📋 Extracted Skills" invisible="not extracted_skills">
-                        <field name="extracted_skills" widget="text" readonly="1"/>
+                    <group string="👥 Informations de diversité (optionnel)">
+                        <group>
+                            <field name="gender"/>
+                            <field name="age"/>
+                        </group>
+                        <group>
+                            <field name="diversity_score" widget="progressbar" 
+                                   decoration-success="diversity_score &gt;= 70"
+                                   decoration-warning="diversity_score &gt;= 40 and diversity_score &lt; 70"
+                                   decoration-info="diversity_score &lt; 40"/>
+                            <div class="text-muted" style="font-size: 0.9em;">
+                                <i class="fa fa-info-circle"/> Le score de diversité encourage la transparence et valorise les profils variés
+                            </div>
+                        </group>
                     </group>
                     
-                    <group string="❌ Error Details" invisible="cv_analysis_status != 'error'">
-                        <field name="cv_analysis_error" widget="text" readonly="1"/>
+                    <group string="📋 Compétences extraites" invisible="not extracted_skills">
+                        <label for="extracted_skills" string="💻 Technical Skills"/>
+                        <field name="extracted_skills" widget="text" readonly="1" nolabel="1"/>
+                        <label for="extracted_soft_skills" string="🤝 Soft Skills"/>
+                        <field name="extracted_soft_skills" widget="text" readonly="1" nolabel="1"/>
+                    </group>
+                    
+                    <group string="❌ Erreur d'analyse" invisible="cv_analysis_status != 'error'" 
+                           class="alert alert-danger" style="background-color: #f8d7da; padding: 15px; border: 1px solid #f5c2c7; border-radius: 5px;">
+                        <field name="cv_analysis_error" widget="text" readonly="1" nolabel="1"
+                               style="color: #842029; font-weight: bold;"/>
+                        <div class="mt-2">
+                            <button name="action_reanalyze_cv" type="object" 
+                                    string="🔄 Réessayer l'analyse" 
+                                    class="btn btn-warning btn-sm"/>
+                        </div>
                     </group>
                     
                     <div class="oe_button_box" name="button_box">
@@ -94,21 +120,25 @@
     <record id="view_hr_applicant_filter_inherit" model="ir.ui.view">
         <field name="name">hr.applicant.search.inherit.smart.hr</field>
         <field name="model">hr.applicant</field>
-        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_search"/>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_search_bis"/>
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='stage']" position="after">
                 <separator/>
-                <filter string="High Priority" name="high_priority" 
-                        domain="[('matching_priority', '=', 'high')]"/>
-                <filter string="Medium Priority" name="medium_priority" 
-                        domain="[('matching_priority', '=', 'medium')]"/>
-                <filter string="Low Priority" name="low_priority" 
-                        domain="[('matching_priority', '=', 'low')]"/>
-                <separator/>
-                <filter string="CV Analyzed" name="analyzed" 
+                <filter string="📊 CV Analysés" name="analyzed" 
                         domain="[('cv_analysis_status', '=', 'analyzed')]"/>
+                <filter string="⏳ CV Non analysés" name="not_analyzed" 
+                        domain="[('cv_analysis_status', '=', 'not_analyzed')]"/>
+                <filter string="❌ Erreurs d'analyse" name="analysis_errors" 
+                        domain="[('cv_analysis_status', '=', 'error')]"/>
+                <separator/>
+                <filter string="🟢 High Priority" name="high_priority" 
+                        domain="[('matching_priority', '=', 'high')]"/>
+                <filter string="🟠 Medium Priority" name="medium_priority" 
+                        domain="[('matching_priority', '=', 'medium')]"/>
+                <filter string="⚪ Low Priority" name="low_priority" 
+                        domain="[('matching_priority', '=', 'low')]"/>
             </xpath>
         </field>
     </record>
-  </data>    
+    
 </odoo>

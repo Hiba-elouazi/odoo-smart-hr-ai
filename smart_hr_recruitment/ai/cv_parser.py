@@ -1,4 +1,7 @@
-
+"""
+Module d'extraction et d'analyse de CV en PDF
+Personne 1 : Analyse individuelle du CV
+"""
 
 import pdfplumber
 import PyPDF2
@@ -37,23 +40,39 @@ class CVParser:
     
     def extract_text_from_pdf(self, pdf_path):
         """
-        Extrait le texte d'un fichier PDF
+        Extrait le texte d'un fichier PDF avec messages d'erreur clairs
         
         Args:
             pdf_path (str): Chemin vers le fichier PDF
             
         Returns:
-            str: Texte extrait ou None si erreur
+            str: Texte extrait
+            
+        Raises:
+            FileNotFoundError: Si le fichier n'existe pas
+            ValueError: Si le PDF est illisible
         """
         text = ""
         
         # Vérifier que le fichier existe
         if not os.path.exists(pdf_path):
-            raise FileNotFoundError(f"Fichier introuvable : {pdf_path}")
+            raise FileNotFoundError(f"❌ Le fichier n'existe pas : {pdf_path}")
+        
+        # Vérifier la taille du fichier
+        file_size = os.path.getsize(pdf_path)
+        if file_size == 0:
+            raise ValueError("❌ Le fichier PDF est vide (0 bytes). Veuillez uploader un fichier valide.")
+        
+        if file_size < 100:
+            raise ValueError("❌ Le fichier est trop petit pour être un PDF valide. Vérifiez que le fichier n'est pas corrompu.")
         
         # Essayer avec pdfplumber (meilleur pour le texte)
+        pdfplumber_error = None
         try:
             with pdfplumber.open(pdf_path) as pdf:
+                if len(pdf.pages) == 0:
+                    raise ValueError("❌ Le PDF ne contient aucune page.")
+                
                 for page in pdf.pages:
                     page_text = page.extract_text()
                     if page_text:
@@ -62,12 +81,22 @@ class CVParser:
             if text.strip():
                 return text
         except Exception as e:
+            pdfplumber_error = str(e)
             print(f"⚠️ Erreur pdfplumber : {e}")
         
         # Fallback : essayer avec PyPDF2
+        pypdf_error = None
         try:
             with open(pdf_path, 'rb') as file:
                 pdf_reader = PyPDF2.PdfReader(file)
+                
+                # Vérifier si le PDF est chiffré
+                if pdf_reader.is_encrypted:
+                    raise ValueError("🔒 Le PDF est protégé par mot de passe. Veuillez fournir un PDF non protégé.")
+                
+                if len(pdf_reader.pages) == 0:
+                    raise ValueError("❌ Le PDF ne contient aucune page.")
+                
                 for page in pdf_reader.pages:
                     page_text = page.extract_text()
                     if page_text:
@@ -75,12 +104,28 @@ class CVParser:
             
             if text.strip():
                 return text
+        except ValueError as ve:
+            # Propager les ValueError (messages clairs)
+            raise ve
         except Exception as e:
+            pypdf_error = str(e)
             print(f"⚠️ Erreur PyPDF2 : {e}")
-            raise ValueError("Impossible de lire le PDF. Format invalide ou protégé.")
         
+        # Si aucune méthode n'a fonctionné
         if not text.strip():
-            raise ValueError("Le PDF est vide ou illisible.")
+            if "password" in str(pdfplumber_error).lower() or "encrypted" in str(pdfplumber_error).lower():
+                raise ValueError("🔒 Le PDF est protégé par mot de passe. Impossible de l'analyser.")
+            elif "image" in str(pdfplumber_error).lower() or pdfplumber_error and pypdf_error:
+                raise ValueError(
+                    "📷 Ce PDF semble être une image scannée sans texte extractible. "
+                    "L'analyse par IA nécessite un PDF contenant du texte. "
+                    "Conseil : Utilisez un logiciel OCR pour convertir l'image en texte."
+                )
+            else:
+                raise ValueError(
+                    f"❌ Impossible de lire le PDF. Le fichier est peut-être corrompu ou dans un format non supporté. "
+                    f"Erreur technique : {pdfplumber_error or pypdf_error}"
+                )
         
         return text
     

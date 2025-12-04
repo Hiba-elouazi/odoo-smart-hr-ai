@@ -1,3 +1,4 @@
+# smart_hr_recruitment/models/hr_applicant.py
 from odoo import models, fields, api
 from odoo.exceptions import UserError
 import base64
@@ -26,7 +27,11 @@ _matcher_spec.loader.exec_module(_matcher_mod)
 compute_match_score = _matcher_mod.compute_match_score
 get_priority_level = _matcher_mod.get_priority_level
 
-
+# Load soft_skills_detector.py
+_soft_spec = importlib.util.spec_from_file_location("soft_skills_detector", _ai_dir / "soft_skills_detector.py")
+_soft_mod = importlib.util.module_from_spec(_soft_spec)
+_soft_spec.loader.exec_module(_soft_mod)
+detect_soft_skills = _soft_mod.detect_soft_skills
 
 class HrApplicant(models.Model):
     _inherit = 'hr.applicant'
@@ -45,6 +50,12 @@ class HrApplicant(models.Model):
         help='Skills automatically extracted from the CV'
     )
     
+    extracted_soft_skills = fields.Text(
+        string='Extracted Soft Skills',
+        readonly=True,
+        help='Soft skills automatically detected from the CV'
+    )
+
     matching_score = fields.Float(
         string='Matching Score',
         readonly=True,
@@ -66,6 +77,23 @@ class HrApplicant(models.Model):
     
     cv_analysis_error = fields.Text(string='Analysis Error', readonly=True)
     
+    # Champs de diversité
+    gender = fields.Selection([
+        ('male', 'Homme'),
+        ('female', 'Femme'),
+        ('other', 'Autre'),
+        ('prefer_not_say', 'Préfère ne pas répondre')
+    ], string='Genre')
+    
+    age = fields.Integer(string='Âge')
+    
+    diversity_score = fields.Float(
+        string='Score de diversité',
+        compute='_compute_diversity_score',
+        store=True,
+        help='Indicateur de diversité (calculé automatiquement)'
+    )
+
     @api.depends('matching_score')
     def _compute_priority(self):
         """Calcule automatiquement la priorité basée sur le score"""
@@ -75,6 +103,31 @@ class HrApplicant(models.Model):
             else:
                 record.matching_priority = 'low'
     
+    @api.depends('gender', 'age')
+    def _compute_diversity_score(self):
+        """Calcule un score de diversité simple"""
+        for record in self:
+            score = 0.0
+            
+            # Bonus si les infos sont renseignées (transparence)
+            if record.gender:
+                score += 30
+            if record.age:
+                score += 20
+            
+            # Bonus diversité genre (exemple simple)
+            if record.gender in ['female', 'other']:
+                score += 30
+            
+            # Bonus diversité d'âge (profils juniors ou seniors)
+            if record.age:
+                if record.age < 25:  # Junior
+                    score += 20
+                elif record.age > 45:  # Senior
+                    score += 20
+            
+            record.diversity_score = min(score, 100)
+            
     @api.onchange('cv_file')
     def _onchange_cv_file(self):
         """Déclenche l'analyse automatiquement quand un CV est uploadé"""
@@ -126,6 +179,10 @@ class HrApplicant(models.Model):
                 skills = result['skills']
                 record.extracted_skills = ', '.join(skills) if skills else 'No skills detected'
                 
+                # Extraire les soft skills
+                soft_skills = detect_soft_skills(result['text'])
+                record.extracted_soft_skills = ', '.join(soft_skills) if soft_skills else 'No soft skills detected'
+
                 # Calculer le score de matching avec l'offre
                 job_description = record.job_id.description or ""
                 job_skills = []  # Peut être étendu plus tard avec des compétences spécifiques au job

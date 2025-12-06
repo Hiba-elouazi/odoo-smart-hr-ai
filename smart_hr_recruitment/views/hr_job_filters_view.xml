@@ -5,7 +5,7 @@
     <record id="view_hr_job_filter_inherit_smart_hr" model="ir.ui.view">
         <field name="name">hr.job.filter.inherit.smart.hr</field>
         <field name="model">hr.job</field>
-        <field name="inherit_id" ref="hr.view_hr_job_filter"/> <!-- Vue de recherche par défaut -->
+        <field name="inherit_id" ref="hr.view_job_filter"/> 
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <separator/>

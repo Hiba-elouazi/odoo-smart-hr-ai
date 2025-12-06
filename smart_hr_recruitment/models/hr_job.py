@@ -44,6 +44,11 @@ class HrJob(models.Model):
         string="Compétences requises",
         help="Séparez les compétences par des virgules. Ex: python, odoo, gestion de projet"
     )
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('open', 'Open'),
+        ('closed', 'Closed'),
+    ], default='draft', string="Status")
 
     # === Champs de statistiques RH (affichés dans l'onglet Statistiques) ===
     stat_total_candidates = fields.Integer(string="Total Candidats", readonly=True)
